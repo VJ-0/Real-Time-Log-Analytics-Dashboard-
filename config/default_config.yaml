@@ -1,0 +1,54 @@
+app:
+  name: "Real-Time Log Analytics Dashboard"
+  version: "1.0.0"
+  debug: false
+
+dashboard:
+  port: 8501
+  theme: "dark"
+  refresh_interval: 2.0
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+collectors:
+  docker:
+    enabled: true
+    containers: []
+  files:
+    enabled: true
+    paths:
+      - "logs/"
+      - "/var/log/app/"
+
+parsers:
+  json:
+    enabled: true
+  apache:
+    enabled: true
+  nginx:
+    enabled: true
+  generic:
+    enabled: true
+
+alerts:
+  error_rate_threshold: 0.05  # 5%
+  response_time_threshold: 5000  # ms
+  failed_login_threshold: 5
+  cpu_threshold: 80  # percent
+  memory_threshold: 80  # percent
+
+export:
+  formats:
+    - csv
+    - json
+  max_records: 100000
+
+security:
+  enabled: true
+  detect_sql_injection: true
+  detect_xss: true
+  detect_traversal: true
+  detect_brute_force: true
+  suspicious_ip_threshold: 5

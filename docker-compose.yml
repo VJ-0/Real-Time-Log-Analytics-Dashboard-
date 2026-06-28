@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # Main Dashboard Application
+  dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - TZ=UTC
+    networks:
+      - log-analytics
+    depends_on:
+      - api-gateway
+      - auth-service
+      - payment-service
+      - database-service
+      - notification-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Sample Services generating logs
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: python -u services/api_gateway.py
+    networks:
+      - log-analytics
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: python -u services/auth_service.py
+    networks:
+      - log-analytics
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: python -u services/payment_service.py
+    networks:
+      - log-analytics
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  database-service:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: python -u services/database_service.py
+    networks:
+      - log-analytics
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: python -u services/notification_service.py
+    networks:
+      - log-analytics
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  log-analytics:
+    driver: bridge
+
+volumes:
+  logs:
+  config:
